@@ -8,6 +8,13 @@ Update the `Unreleased` section whenever gameplay behavior, controls, compatibil
 
 No unreleased changes yet.
 
+## [0.1.26+mc26.4]
+
+### Changed
+
+- Ported to Minecraft 26.4 (Fabric API 0.169.3+26.4, Fabric Loader 0.20.1); feature set identical to 0.1.26+mc26.3. No gameplay code changes were required for the 26.4 API surface.
+- Build toolchain moved to fabric-loom 1.19 / Gradle 9.8.2 for the 26.4 line (loom 1.17 cannot parse the 26.4 version metadata), and the Fabric Loader requirement raised to 0.20.0, the floor of the 26.4 Fabric API line.
+
 ## [0.1.26+mc26.3]
 
 ### Changed
