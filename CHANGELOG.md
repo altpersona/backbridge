@@ -8,6 +8,13 @@ Update the `Unreleased` section whenever gameplay behavior, controls, compatibil
 
 No unreleased changes yet.
 
+## [0.1.27+mc26.2]
+
+### Fixed
+
+- Horizontal slab runs now place top slabs when the path surface continues from a full-block or top-slab level, instead of attempting a bottom slab and stopping. Bottom-slab paths keep their existing behavior.
+- Build toolchain moved to fabric-loom 1.17 / Gradle 9.5.1 because the 1.14 snapshot now misdetects Minecraft 26.2's LWJGL metadata and cannot resolve the Mojang LWJGL artifacts.
+
 ## [0.1.26+mc26.2]
 
 ### Changed

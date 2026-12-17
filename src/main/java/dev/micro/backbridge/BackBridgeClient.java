@@ -358,7 +358,7 @@ public final class BackBridgeClient implements ClientModInitializer {
 
             session.hoeSlot = hoeSlot;
             selectHotbarSlot(player, hoeSlot);
-            boolean tilled = placeAgainst(client, player, session.nextSupportPos, Direction.UP, null);
+            boolean tilled = placeAgainst(client, player, session.nextSupportPos, Direction.UP, null, false);
             selectHotbarSlot(player, session.slotIndex);
 
             if (!tilled) {
@@ -377,6 +377,7 @@ public final class BackBridgeClient implements ClientModInitializer {
             return;
         }
 
+        boolean topSlab = isTopSlabPlacement(session, session.currentTarget);
         PredictedPlacement expectedPlacement = resolveExpectedPlacement(
             client,
             player,
@@ -384,7 +385,8 @@ public final class BackBridgeClient implements ClientModInitializer {
             session.currentTarget,
             session.clickSupportPos,
             session.clickSide,
-            session.bridgeItem
+            session.bridgeItem,
+            topSlab
         );
         if (!session.useActionMode
             && (expectedPlacement == null || !isValidPathState(client, session, expectedPlacement.targetPos(), expectedPlacement.state()))) {
@@ -392,7 +394,7 @@ public final class BackBridgeClient implements ClientModInitializer {
             return;
         }
 
-        if (!placeAgainst(client, player, session.clickSupportPos, session.clickSide, session.bridgeItem)) {
+        if (!placeAgainst(client, player, session.clickSupportPos, session.clickSide, session.bridgeItem, topSlab)) {
             session.attemptsOnCurrentTarget++;
             session.cooldownTicks = PLACE_INTERVAL_TICKS;
             return;
@@ -402,8 +404,8 @@ public final class BackBridgeClient implements ClientModInitializer {
         session.cooldownTicks = PLACE_INTERVAL_TICKS;
     }
 
-    private static boolean placeAgainst(Minecraft client, LocalPlayer player, BlockPos supportPos, Direction side, BlockItem bridgeItem) {
-        Vec3 hitPos = createPlacementHitPos(supportPos, side, bridgeItem);
+    private static boolean placeAgainst(Minecraft client, LocalPlayer player, BlockPos supportPos, Direction side, BlockItem bridgeItem, boolean topSlab) {
+        Vec3 hitPos = createPlacementHitPos(supportPos, side, bridgeItem, topSlab);
         BlockHitResult hitResult = new BlockHitResult(hitPos, side, supportPos, false);
         InteractionResult result = client.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hitResult);
 
@@ -498,11 +500,22 @@ public final class BackBridgeClient implements ClientModInitializer {
     }
 
     private static BlockPos resolveClickSupportPos(Minecraft client, PlacementSession session, BlockPos targetPos) {
-        if (session.bridgeItem != null && session.bridgeItem.getBlock() instanceof SlabBlock && canUseAsPlacementBase(client, targetPos.below())) {
+        if (isSlab(session.bridgeItem)
+            && !isTopSlabPlacement(session, targetPos)
+            && canUseAsPlacementBase(client, targetPos.below())) {
             return targetPos.below();
         }
 
         return session.supportPos;
+    }
+
+    private static boolean isSlab(BlockItem bridgeItem) {
+        return bridgeItem != null && bridgeItem.getBlock() instanceof SlabBlock;
+    }
+
+    private static boolean isTopSlabPlacement(PlacementSession session, BlockPos targetPos) {
+        return isSlab(session.bridgeItem)
+            && isSameSurfaceY(session.pathSurfaceY, targetPos.getY() + 1.0D);
     }
 
     private static PredictedPlacement resolveExpectedPlacement(
@@ -512,13 +525,14 @@ public final class BackBridgeClient implements ClientModInitializer {
         BlockPos expectedTargetPos,
         BlockPos clickSupportPos,
         Direction clickSide,
-        BlockItem bridgeItem
+        BlockItem bridgeItem,
+        boolean topSlab
     ) {
         if (bridgeItem == null) {
             return null;
         }
 
-        Vec3 hitPos = createPlacementHitPos(clickSupportPos, clickSide, bridgeItem);
+        Vec3 hitPos = createPlacementHitPos(clickSupportPos, clickSide, bridgeItem, topSlab);
         BlockHitResult hitResult = new BlockHitResult(hitPos, clickSide, clickSupportPos, false);
         BlockPlaceContext initialContext = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, hitResult);
         BlockPlaceContext placementContext = bridgeItem.updatePlacementContext(initialContext);
@@ -551,7 +565,7 @@ public final class BackBridgeClient implements ClientModInitializer {
         BlockPos clickSupportPos,
         BlockItem bridgeItem
     ) {
-        Vec3 hitPos = createPlacementHitPos(clickSupportPos, Direction.UP, bridgeItem);
+        Vec3 hitPos = createPlacementHitPos(clickSupportPos, Direction.UP, bridgeItem, false);
         BlockHitResult hitResult = new BlockHitResult(hitPos, Direction.UP, clickSupportPos, false);
         BlockPlaceContext initialContext = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, hitResult);
         BlockPlaceContext placementContext = bridgeItem.updatePlacementContext(initialContext);
@@ -712,7 +726,7 @@ public final class BackBridgeClient implements ClientModInitializer {
             return;
         }
 
-        if (!placeAgainst(client, player, session.supportPos, Direction.UP, session.bridgeItem)) {
+        if (!placeAgainst(client, player, session.supportPos, Direction.UP, session.bridgeItem, false)) {
             session.attemptsOnCurrentTarget++;
             session.cooldownTicks = BUILD_UP_PLACE_INTERVAL_TICKS;
             return;
@@ -734,11 +748,12 @@ public final class BackBridgeClient implements ClientModInitializer {
         return player.getY() >= targetTopY - BUILD_UP_PLACE_HEIGHT_EPSILON;
     }
 
-    private static Vec3 createPlacementHitPos(BlockPos supportPos, Direction side, BlockItem bridgeItem) {
-        if (bridgeItem != null && side != Direction.UP && bridgeItem.getBlock() instanceof SlabBlock) {
+    private static Vec3 createPlacementHitPos(BlockPos supportPos, Direction side, BlockItem bridgeItem, boolean topSlab) {
+        if (isSlab(bridgeItem) && side != Direction.UP) {
+            double hitY = topSlab ? 0.75D : 0.25D;
             return new Vec3(
                 supportPos.getX() + 0.5D,
-                supportPos.getY() + 0.25D,
+                supportPos.getY() + hitY,
                 supportPos.getZ() + 0.5D
             ).add(side.getUnitVec3().scale(0.5D));
         }
