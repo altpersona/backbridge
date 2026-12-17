@@ -11,7 +11,7 @@ Detailed release notes and in-progress changes are tracked in [CHANGELOG.md](CHA
 
 ## Latest Release
 
-Current release: `0.1.26+mc26.4`
+Current release: `0.1.27+mc26.4`
 
 - `G` builds the horizontal backward line.
 - `J` builds upward while holding jump.
@@ -39,7 +39,7 @@ While a run is active, the mod holds backward and crouch for you so it can stay 
 Your mouse still controls the direction of travel while the run is active, so moving the camera will also steer where the line continues.
 If your offhand is holding torches, the mod tries to place one on top of a confirmed bridge block when the local block light at the torch position is `1` or lower, and only when the torch is in range and the block can actually support it.
 If the next bridge position contains a regular torch, flower, grass, fern, or crop, the mod tries to clear that block first through the normal client block-break path before placing the bridge block there. Redstone torches are intentionally left alone.
-If your selected block is a slab, the placer prefers placing bottom slabs from the top face of the block underneath the target whenever that produces a cleaner result, including when it needs to clear a whitelisted obstacle first.
+If your selected block is a slab, the placer keeps the line at the surface level you started on: it places top slabs against the previous support when continuing from a full-block or top-slab surface, and bottom slabs from the top face of the block underneath the target when continuing from a bottom-slab surface, including when it needs to clear a whitelisted obstacle first.
 If you start the run while standing on a slab, the line now anchors to that slab's level instead of dropping to the block underneath it.
 
 ## Notes

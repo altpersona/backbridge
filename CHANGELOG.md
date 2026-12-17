@@ -8,6 +8,12 @@ Update the `Unreleased` section whenever gameplay behavior, controls, compatibil
 
 No unreleased changes yet.
 
+## [0.1.27+mc26.4]
+
+### Fixed
+
+- Horizontal slab runs now place top slabs when the path surface continues from a full-block or top-slab level, instead of attempting a bottom slab and stopping. Bottom-slab paths keep their existing behavior.
+
 ## [0.1.26+mc26.4]
 
 ### Changed
