@@ -8,6 +8,12 @@ Update the `Unreleased` section whenever gameplay behavior, controls, compatibil
 
 No unreleased changes yet.
 
+## [0.1.27+mc26.4.1]
+
+### Changed
+
+- Ported to Minecraft 26.4.1 (Fabric API 0.170.0+26.4.1, Fabric Loader 0.20.1); feature set identical to 0.1.27+mc26.4. No gameplay code changes were required for the 26.4.1 API surface.
+
 ## [0.1.27+mc26.4]
 
 ### Fixed
